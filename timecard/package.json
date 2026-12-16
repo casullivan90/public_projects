@@ -1,0 +1,19 @@
+{
+  "name": "pageland-time-card",
+  "private": true,
+  "version": "1.0.0",
+  "type": "module",
+  "scripts": {
+    "dev": "vite --open /app.html",
+    "build": "tsc --noEmit && vite build",
+    "build:single": "tsc --noEmit && vite build --config vite.config.single.ts && cp dist-single/pageland-time-card.html index.html",
+    "preview": "vite preview",
+    "test": "vitest run"
+  },
+  "devDependencies": {
+    "typescript": "^5.7.2",
+    "vite": "^6.0.6",
+    "vite-plugin-singlefile": "^2.3.4",
+    "vitest": "^2.1.8"
+  }
+}
