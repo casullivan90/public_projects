@@ -9,7 +9,7 @@ The page you open on GitHub Pages is `index.html`, a single file built from this
 [Open the time card](https://casullivan90.github.io/public_projects/timecard/).
 
 1. Type the employee name. It starts blank. The manager name starts as Karla. Change it if needed. A name you have used on this browser can be tapped again.
-2. The card is Monday through Saturday, two weeks, always starting on a Monday. A new card opens on the current pay period. Those periods start every other Monday, beginning December 14, 2026. Current Pay Period jumps back to that Monday. Prev and Next move a whole pay period, 14 days. A card already saved on this browser keeps its week.
+2. The card is Monday through Saturday, two weeks, always starting on a Monday. A new card opens on the current pay period. Those periods start every other Monday, beginning December 14, 2026. Previous Pay Period and Next Pay Period move a whole pay period, 14 days. Current Pay Period jumps back to that Monday. You can still pick a date. A card already saved on this browser keeps its week.
 3. For each day, pick a start and an end. Vacation and Holiday are optional. Notes are optional.
 4. Press Print Time Card. In the print window, choose Save as PDF if you want a file.
 

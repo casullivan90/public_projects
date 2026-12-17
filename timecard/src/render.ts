@@ -146,18 +146,14 @@ function renderStep2(state: AppState, card: ComputedCard, options: RenderOptions
     <p class="lead">A time card covers two weeks, Monday through Saturday. It always starts on a Monday.</p>
     <p class="range" data-testid="pay-period">${formatLong(card.weekStarting)} through ${formatLong(end)}</p>
     <p class="hint">Week 2 starts ${formatLong(week2)}.</p>
-    <div class="week-nav">
-      <button type="button" class="secondary" data-action="earlier-week">Earlier week</button>
-      <button type="button" class="secondary" data-action="later-week">Later week</button>
+    <div class="period-nav">
+      <button type="button" class="secondary period-shift prev-period" data-action="prev-period" data-testid="prev-period">&lt; Previous Pay Period</button>
+      <button type="button" class="secondary current-period" data-action="current-period" data-testid="current-period">Current Pay Period</button>
+      <button type="button" class="secondary period-shift next-period" data-action="next-period" data-testid="next-period">Next Pay Period &gt;</button>
     </div>
     <label class="stack" for="week-date">Or pick a date. We will move it to that week's Monday.
       <input id="week-date" data-testid="week-date" type="date" value="${esc(card.weekStarting)}" />
     </label>
-    <div class="period-nav">
-      <button type="button" class="secondary" data-action="prev-period" data-testid="prev-period">&lt; Prev</button>
-      <button type="button" class="secondary current-period" data-action="current-period" data-testid="current-period">Current Pay Period</button>
-      <button type="button" class="secondary" data-action="next-period" data-testid="next-period">Next &gt;</button>
-    </div>
     ${notice}
     ${keep}
     <div class="actions">

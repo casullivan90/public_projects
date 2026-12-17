@@ -1,6 +1,5 @@
 import './styles.css';
 import {
-  addDays,
   computeCard,
   emptyDay,
   emptyState,
@@ -173,13 +172,6 @@ function onClick(event: MouseEvent): void {
   }
   if (action === 'back') {
     goTo((Math.max(1, state.step - 1) as Step));
-    return;
-  }
-  if (action === 'earlier-week' || action === 'later-week') {
-    const monday = mondayOnOrBefore(state.weekStarting);
-    weekNotice = '';
-    state = { ...state, weekStarting: addDays(monday, action === 'earlier-week' ? -7 : 7) };
-    draw();
     return;
   }
   if (action === 'current-period') {

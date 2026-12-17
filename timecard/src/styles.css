@@ -252,25 +252,35 @@ button { cursor: pointer; }
   text-decoration: none;
 }
 
-.week-nav {
+.period-nav {
   display: grid;
-  grid-template-columns: 1fr 1fr;
+  grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr);
+  grid-template-areas: "prev current next";
   gap: 10px;
+  align-items: center;
   margin: 12px 0;
 }
 
-.period-nav {
-  display: grid;
-  grid-template-columns: auto minmax(0, 1fr) auto;
-  gap: 8px;
-  margin: -4px 0 4px;
+.period-nav .prev-period { grid-area: prev; }
+.period-nav .next-period { grid-area: next; }
+.period-nav .current-period { grid-area: current; }
+
+.period-nav .period-shift {
+  width: 100%;
+  min-height: 64px;
+  padding: 12px 14px;
+  font-size: 18px;
+  line-height: 1.15;
+  white-space: normal;
 }
 
-.period-nav .secondary {
-  width: 100%;
-  min-width: 0;
-  padding: 10px 12px;
-  font-size: 16px;
+.period-nav .current-period {
+  width: auto;
+  min-height: 44px;
+  padding: 8px 14px;
+  font-size: 15px;
+  font-weight: 700;
+  line-height: 1.15;
   white-space: nowrap;
 }
 
@@ -944,8 +954,14 @@ article.day.kind-holiday { border-left-color: var(--charcoal); }
   .totalbar.warn .primary { width: 100%; min-width: 0; font-size: 18px; }
   .totalbar-alert-text { font-size: 21px; }
   .warn-icon { width: 40px; height: 40px; }
-  .period-nav { gap: 6px; }
-  .period-nav .secondary { font-size: 14px; padding: 10px 8px; }
+  .period-nav {
+    grid-template-columns: 1fr 1fr;
+    grid-template-areas:
+      "prev next"
+      "current current";
+  }
+  .period-nav .period-shift { font-size: 16px; min-height: 64px; padding: 12px 10px; }
+  .period-nav .current-period { justify-self: center; font-size: 14px; }
   .wrap.has-total { padding-bottom: 150px; }
   .wrap.has-total.has-warn { padding-bottom: 280px; }
   .step { padding: 8px 2px; }
