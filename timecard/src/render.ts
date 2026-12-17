@@ -331,7 +331,7 @@ function vacationTimeLine(card: ComputedCard): string {
     day.kind === 'vacation' ? sum + Math.round(day.totalHours * 100) : sum
   ), 0);
   if (cents <= 0) return '';
-  return `<p class="vacation-time">Vacation Time: ${formatHours(cents / 100)} hours</p>`;
+  return `<p class="vacation-time"><span>Vacation Time: ${formatHours(cents / 100)} hours</span></p>`;
 }
 
 function printRows(days: ComputedCard['days']): string {
@@ -406,8 +406,8 @@ export function renderSheet(state: AppState, card: ComputedCard): string {
       ${weekTable(week1, card.week1Hours, 1)}
       ${weekTable(week2, card.week2Hours, 2)}
       <section class="summary">
-        ${vacationTimeLine(card)}
         <div class="caption">Pay Period Summary</div>
+        ${vacationTimeLine(card)}
         <div class="summary-box">
           <div class="cell">
             <div class="k">Week 1 Total</div>

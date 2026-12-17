@@ -820,12 +820,20 @@ article.day.kind-holiday { border-left-color: var(--charcoal); }
 }
 
 .sheet .vacation-time {
-  margin: 0 0 0.06in;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr) minmax(0, 1.25fr);
+  margin: 0 0.8pt 0.06in;
   font-size: 10pt;
   font-weight: 650;
   line-height: 1.1;
   letter-spacing: 0.01em;
   color: #761413;
+}
+
+.sheet .vacation-time span {
+  grid-column: 3;
+  padding: 0 0.22in 0 calc(0.22in + 2.5pt);
+  white-space: nowrap;
 }
 
 .sheet .summary .caption {

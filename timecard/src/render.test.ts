@@ -162,7 +162,8 @@ describe('print sheet', () => {
     expect(html).toContain('vacation-hours');
     expect(html).toContain('8.50');
     expect(html).toContain('7.50');
-    expect(html).toContain('<p class="vacation-time">Vacation Time: 8.50 hours</p>');
+    expect(html).toContain('<p class="vacation-time"><span>Vacation Time: 8.50 hours</span></p>');
+    expect(html.indexOf('Pay Period Summary')).toBeLessThan(html.indexOf('vacation-time'));
     expect(html.indexOf('vacation-time')).toBeLessThan(html.indexOf('summary-box'));
     expect(html).not.toContain('Employee Signature');
   });
@@ -178,7 +179,8 @@ describe('print sheet', () => {
     const card = computeCard(state);
     const sheet = renderSheet(state, card);
     const app = renderApp({ ...state, step: 3 }, card, { recentNames: [], resetOpen: false, weekNotice: '' });
-    expect(sheet).toContain('<p class="vacation-time">Vacation Time: 16.00 hours</p>');
+    expect(sheet).toContain('<p class="vacation-time"><span>Vacation Time: 16.00 hours</span></p>');
+    expect(sheet.indexOf('Pay Period Summary')).toBeLessThan(sheet.indexOf('vacation-time'));
     expect(sheet.indexOf('vacation-time')).toBeLessThan(sheet.indexOf('summary-box'));
     expect(sheet).not.toContain('Vacation Time: 23.50');
     expect(app).not.toContain('vacation-time');
