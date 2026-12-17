@@ -326,6 +326,14 @@ function shortDate(iso: string): string {
   return full.slice(0, full.lastIndexOf('/'));
 }
 
+function vacationTimeLine(card: ComputedCard): string {
+  const cents = card.days.reduce((sum, day) => (
+    day.kind === 'vacation' ? sum + Math.round(day.totalHours * 100) : sum
+  ), 0);
+  if (cents <= 0) return '';
+  return `<p class="vacation-time">Vacation Time: ${formatHours(cents / 100)} hours</p>`;
+}
+
 function printRows(days: ComputedCard['days']): string {
   return days.map((day) => `<tr${isBlankRow(day) ? ' class="blank"' : ''}>
       <td class="date">${formatMDY(day.date)}</td>
@@ -398,6 +406,7 @@ export function renderSheet(state: AppState, card: ComputedCard): string {
       ${weekTable(week1, card.week1Hours, 1)}
       ${weekTable(week2, card.week2Hours, 2)}
       <section class="summary">
+        ${vacationTimeLine(card)}
         <div class="caption">Pay Period Summary</div>
         <div class="summary-box">
           <div class="cell">

@@ -143,6 +143,7 @@ describe('print sheet', () => {
     expect(html).toContain('class="blank"');
     expect(html).toContain('class="dash"');
     expect(html).not.toContain('0.00');
+    expect(html).not.toContain('Vacation Time');
   });
 
   it('prints Vacation in red and Holiday Pay on the notes', () => {
@@ -161,7 +162,28 @@ describe('print sheet', () => {
     expect(html).toContain('vacation-hours');
     expect(html).toContain('8.50');
     expect(html).toContain('7.50');
+    expect(html).toContain('<p class="vacation-time">Vacation Time: 8.50 hours</p>');
+    expect(html.indexOf('vacation-time')).toBeLessThan(html.indexOf('summary-box'));
     expect(html).not.toContain('Employee Signature');
+  });
+
+  it('prints one vacation total and leaves it off the entry screen', () => {
+    const state = emptyState(new Date(2026, 11, 14));
+    state.weekStarting = '2026-12-14';
+    state.days[0] = applyDayKind(shift('08:45', '18:00'), 'vacation');
+    state.days[2] = applyDayKind(shift('08:45', '17:00'), 'vacation');
+    state.days[1] = applyDayKind(shift('08:45', '17:00'), 'holiday');
+    const unmarked = emptyState(new Date(2026, 11, 14));
+    unmarked.days[0] = { ...emptyDay(), kind: 'vacation' };
+    const card = computeCard(state);
+    const sheet = renderSheet(state, card);
+    const app = renderApp({ ...state, step: 3 }, card, { recentNames: [], resetOpen: false, weekNotice: '' });
+    expect(sheet).toContain('<p class="vacation-time">Vacation Time: 16.00 hours</p>');
+    expect(sheet.indexOf('vacation-time')).toBeLessThan(sheet.indexOf('summary-box'));
+    expect(sheet).not.toContain('Vacation Time: 23.50');
+    expect(app).not.toContain('vacation-time');
+    expect(app).not.toContain('Vacation Time:');
+    expect(renderSheet(unmarked, computeCard(unmarked))).not.toContain('Vacation Time');
   });
 
   it('escapes notes typed by the user', () => {
