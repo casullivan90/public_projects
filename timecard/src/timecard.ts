@@ -124,7 +124,7 @@ export function emptyState(today: Date = new Date()): AppState {
   return {
     employeeName: '',
     managerName: DEFAULT_MANAGER,
-    weekStarting: mostRecentMonday(today),
+    weekStarting: currentPayPeriodStart(today),
     days: Array.from({ length: DAY_COUNT }, () => emptyDay()),
     includeSignatures: true,
     step: 1,
@@ -164,6 +164,48 @@ export function mondayOnOrBefore(iso: string): string {
 
 export function mostRecentMonday(today: Date = new Date()): string {
   return mondayOnOrBefore(formatISODate(today));
+}
+
+/** First pay period starts Monday, December 14, 2026, then every 14 days. */
+const PAY_PERIOD_ANCHOR_UTC = Date.UTC(2026, 11, 14);
+const PAY_PERIOD_DAYS = 14;
+const UTC_DAY_MS = 86_400_000;
+
+/**
+ * Monday that opens the pay period containing `today`.
+ * Uses the local calendar date, then UTC day counts, so a daylight-saving
+ * jump cannot move the result by a day.
+ */
+export function currentPayPeriodStart(today: Date = new Date()): string {
+  const todayUtc = Date.UTC(today.getFullYear(), today.getMonth(), today.getDate());
+  const deltaDays = Math.round((todayUtc - PAY_PERIOD_ANCHOR_UTC) / UTC_DAY_MS);
+  const periodIndex = Math.floor(deltaDays / PAY_PERIOD_DAYS);
+  const startUtc = PAY_PERIOD_ANCHOR_UTC + periodIndex * PAY_PERIOD_DAYS * UTC_DAY_MS;
+  const start = new Date(startUtc);
+  const month = String(start.getUTCMonth() + 1).padStart(2, '0');
+  const day = String(start.getUTCDate()).padStart(2, '0');
+  return `${start.getUTCFullYear()}-${month}-${day}`;
+}
+
+/** Set Week Starting to the current pay period and leave the entered days as they are. */
+export function withCurrentPayPeriod(state: AppState, today: Date = new Date()): AppState {
+  return { ...state, weekStarting: currentPayPeriodStart(today) };
+}
+
+/** Add calendar days with UTC day counts so a daylight-saving change cannot skip a date. */
+export function addCalendarDays(iso: string, days: number): string {
+  if (!isISODate(iso)) return iso;
+  const [year, month, day] = iso.split('-').map(Number);
+  const shifted = new Date(Date.UTC(year, month - 1, day) + days * UTC_DAY_MS);
+  const nextMonth = String(shifted.getUTCMonth() + 1).padStart(2, '0');
+  const nextDay = String(shifted.getUTCDate()).padStart(2, '0');
+  return `${shifted.getUTCFullYear()}-${nextMonth}-${nextDay}`;
+}
+
+/** Move the Monday this card starts on by one 14-day pay period. Hours stay on the same weekday. */
+export function shiftPayPeriod(state: AppState, direction: -1 | 1): AppState {
+  const monday = isISODate(state.weekStarting) ? mondayOnOrBefore(state.weekStarting) : currentPayPeriodStart();
+  return { ...state, weekStarting: addCalendarDays(monday, direction * PAY_PERIOD_DAYS) };
 }
 
 export function formatMDY(iso: string): string {
@@ -447,7 +489,7 @@ export function computeDay(input: DayInput): DayComputation {
 }
 
 export function computeCard(card: Pick<AppState, 'employeeName' | 'managerName' | 'weekStarting' | 'days' | 'includeSignatures'>): ComputedCard {
-  const weekStarting = isISODate(card.weekStarting) ? mondayOnOrBefore(card.weekStarting) : mostRecentMonday();
+  const weekStarting = isISODate(card.weekStarting) ? mondayOnOrBefore(card.weekStarting) : currentPayPeriodStart();
   const period = buildPayPeriod(weekStarting);
   const days = period.map((meta, index) => ({
     ...computeDay(card.days[index] ?? emptyDay()),

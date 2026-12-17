@@ -54,6 +54,32 @@ describe('day entry', () => {
     expect(sheet).toContain('12/7/2026 – 12/12/2026');
   });
 
+  it('offers Current Pay Period on the week screen and leaves it off the print', () => {
+    const state = emptyState(new Date(2027, 0, 6));
+    state.step = 2;
+    state.weekStarting = '2026-11-30';
+    const card = computeCard(state);
+    const html = renderApp(state, card, { recentNames: [], resetOpen: false, weekNotice: '' });
+    expect(html).toContain('data-testid="prev-period"');
+    expect(html).toContain('data-testid="current-period"');
+    expect(html).toContain('data-testid="next-period"');
+    expect(html).toContain('data-action="prev-period"');
+    expect(html).toContain('data-action="current-period"');
+    expect(html).toContain('data-action="next-period"');
+    expect(html).toContain('>&lt; Prev<');
+    expect(html).toContain('>Current Pay Period<');
+    expect(html).toContain('>Next &gt;<');
+    expect(html).toContain('id="week-date"');
+    const sheet = renderSheet(state, card);
+    expect(sheet).not.toContain('Current Pay Period');
+    expect(sheet).not.toContain('current-period');
+    expect(sheet).not.toContain('prev-period');
+    expect(sheet).not.toContain('next-period');
+    expect(sheet).not.toContain('&lt; Prev');
+    expect(sheet).not.toContain('Next &gt;');
+    expect(sheet).toContain('Pay period · 11/30/2026 – 12/12/2026');
+  });
+
   it('marks the selected leave button and offers Clear day once the day has anything', () => {
     const vacation = applyDayKind(shift('08:45', '18:00'), 'vacation');
     const html = renderDay(vacation, computeDay(vacation), 2, meta);

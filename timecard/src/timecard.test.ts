@@ -4,9 +4,11 @@ import {
   applyDayKind,
   buildPayPeriod,
   computeCard,
+  addCalendarDays,
   computeDay,
   convertOpeningTime,
   dayNeedsClear,
+  currentPayPeriodStart,
   emptyDay,
   emptyState,
   formatHours,
@@ -19,6 +21,8 @@ import {
   normalizeDay,
   normalizeState,
   rememberName,
+  shiftPayPeriod,
+  withCurrentPayPeriod,
   timeChoices,
   toggleLeave,
   WORKED_OPENING,
@@ -398,6 +402,100 @@ describe('80-hour warning', () => {
     const over = computeCard(state);
     expect(over.grandHours).toBe(85);
     expect(over.over80).toBe(true);
+  });
+});
+
+describe('current pay period', () => {
+  it('steps every 14 days from Monday, December 14, 2026', () => {
+    expect(currentPayPeriodStart(at(2026, 11, 14))).toBe('2026-12-14');
+    expect(currentPayPeriodStart(at(2026, 11, 20))).toBe('2026-12-14');
+    expect(currentPayPeriodStart(at(2026, 11, 27))).toBe('2026-12-14');
+    expect(currentPayPeriodStart(at(2026, 11, 28))).toBe('2026-12-28');
+    expect(currentPayPeriodStart(at(2027, 0, 10))).toBe('2026-12-28');
+    expect(currentPayPeriodStart(at(2027, 0, 11))).toBe('2027-01-11');
+    expect(currentPayPeriodStart(at(2026, 11, 13))).toBe('2026-11-30');
+    expect(currentPayPeriodStart(at(2026, 10, 30))).toBe('2026-11-30');
+    expect(currentPayPeriodStart(at(2026, 11, 1))).toBe('2026-11-30');
+  });
+
+  it('uses the local calendar date across daylight-saving transitions', () => {
+    expect(currentPayPeriodStart(new Date(2026, 2, 8, 2, 30))).toBe('2026-02-23');
+    expect(currentPayPeriodStart(new Date(2026, 2, 9, 12))).toBe('2026-03-09');
+    expect(currentPayPeriodStart(new Date(2026, 10, 1, 1, 30))).toBe('2026-10-19');
+    expect(currentPayPeriodStart(new Date(2026, 10, 2, 0, 30))).toBe('2026-11-02');
+  });
+
+  it('opens a new card on the current pay period and keeps a saved week', () => {
+    const fresh = emptyState(at(2027, 0, 6));
+    expect(fresh.weekStarting).toBe('2026-12-28');
+    expect(fresh.employeeName).toBe('');
+    expect(fresh.managerName).toBe('Karla');
+
+    const saved = normalizeState({
+      employeeName: 'Test Employee',
+      weekStarting: '2026-11-30',
+      days: [shift('08:45', '18:00')],
+    }, at(2027, 0, 6));
+    expect(saved?.weekStarting).toBe('2026-11-30');
+    expect(saved?.days[0].in1).toBe('08:45');
+
+    const missingWeek = normalizeState({ employeeName: 'Test Employee' }, at(2027, 0, 6));
+    expect(missingWeek?.weekStarting).toBe('2026-12-28');
+  });
+
+  it('moves Week Starting to the current pay period and leaves the hours', () => {
+    const state = emptyState(at(2027, 0, 6));
+    state.weekStarting = '2026-11-30';
+    state.days[2] = shift('08:45', '18:00');
+    const jumped = withCurrentPayPeriod(state, at(2027, 0, 6));
+    expect(jumped.weekStarting).toBe('2026-12-28');
+    expect(jumped.days[2].in1).toBe('08:45');
+    expect(jumped.days[2].out1).toBe('18:00');
+    expect(jumped.employeeName).toBe('');
+    expect(jumped.managerName).toBe('Karla');
+  });
+
+  it('steps Week Starting by 14 days and updates both weeks', () => {
+    const state = emptyState(at(2026, 11, 20));
+    state.weekStarting = '2026-12-14';
+    state.days[2] = shift('08:45', '18:00');
+
+    const next = shiftPayPeriod(state, 1);
+    expect(next.weekStarting).toBe('2026-12-28');
+    expect(computeCard(next).days[0].date).toBe('2026-12-28');
+    expect(computeCard(next).days[6].date).toBe('2027-01-04');
+    expect(next.days[2].in1).toBe('08:45');
+
+    const previous = shiftPayPeriod(state, -1);
+    expect(previous.weekStarting).toBe('2026-11-30');
+    expect(computeCard(previous).days[0].date).toBe('2026-11-30');
+    expect(computeCard(previous).days[6].date).toBe('2026-12-07');
+    expect(previous.days[2].out1).toBe('18:00');
+
+    expect(shiftPayPeriod(next, 1).weekStarting).toBe('2027-01-11');
+    expect(shiftPayPeriod(previous, -1).weekStarting).toBe('2026-11-16');
+    expect(withCurrentPayPeriod(next, at(2026, 11, 20)).weekStarting).toBe('2026-12-14');
+  });
+
+  it('moves 14 calendar days across daylight-saving transitions', () => {
+    expect(addCalendarDays('2026-03-02', 14)).toBe('2026-03-16');
+    expect(addCalendarDays('2026-03-16', -14)).toBe('2026-03-02');
+    expect(addCalendarDays('2026-10-19', 14)).toBe('2026-11-02');
+    expect(addCalendarDays('2026-11-02', -14)).toBe('2026-10-19');
+
+    const beforeSpring = emptyState(at(2026, 2, 9));
+    beforeSpring.weekStarting = '2026-03-02';
+    const afterSpring = shiftPayPeriod(beforeSpring, 1);
+    expect(afterSpring.weekStarting).toBe('2026-03-16');
+    expect(computeCard(afterSpring).days[0].date).toBe('2026-03-16');
+    expect(computeCard(afterSpring).days[5].date).toBe('2026-03-21');
+    expect(shiftPayPeriod(afterSpring, -1).weekStarting).toBe('2026-03-02');
+
+    const beforeFall = emptyState(at(2026, 10, 2));
+    beforeFall.weekStarting = '2026-10-19';
+    const afterFall = shiftPayPeriod(beforeFall, 1);
+    expect(afterFall.weekStarting).toBe('2026-11-02');
+    expect(shiftPayPeriod(afterFall, -1).weekStarting).toBe('2026-10-19');
   });
 });
 

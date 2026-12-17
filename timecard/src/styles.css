@@ -259,6 +259,21 @@ button { cursor: pointer; }
   margin: 12px 0;
 }
 
+.period-nav {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr) auto;
+  gap: 8px;
+  margin: -4px 0 4px;
+}
+
+.period-nav .secondary {
+  width: 100%;
+  min-width: 0;
+  padding: 10px 12px;
+  font-size: 16px;
+  white-space: nowrap;
+}
+
 .notice {
   background: var(--warn-bg);
   color: var(--warn-ink);
@@ -929,6 +944,8 @@ article.day.kind-holiday { border-left-color: var(--charcoal); }
   .totalbar.warn .primary { width: 100%; min-width: 0; font-size: 18px; }
   .totalbar-alert-text { font-size: 21px; }
   .warn-icon { width: 40px; height: 40px; }
+  .period-nav { gap: 6px; }
+  .period-nav .secondary { font-size: 14px; padding: 10px 8px; }
   .wrap.has-total { padding-bottom: 150px; }
   .wrap.has-total.has-warn { padding-bottom: 280px; }
   .step { padding: 8px 2px; }

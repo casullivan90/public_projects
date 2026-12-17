@@ -7,9 +7,11 @@ import {
   formatLong,
   isISODate,
   mondayOnOrBefore,
+  withCurrentPayPeriod,
   normalizeState,
   normalizeTime,
   rememberName,
+  shiftPayPeriod,
   toggleLeave,
   type AppState,
   type DayInput,
@@ -177,6 +179,18 @@ function onClick(event: MouseEvent): void {
     const monday = mondayOnOrBefore(state.weekStarting);
     weekNotice = '';
     state = { ...state, weekStarting: addDays(monday, action === 'earlier-week' ? -7 : 7) };
+    draw();
+    return;
+  }
+  if (action === 'current-period') {
+    weekNotice = '';
+    state = withCurrentPayPeriod(state);
+    draw();
+    return;
+  }
+  if (action === 'prev-period' || action === 'next-period') {
+    weekNotice = '';
+    state = shiftPayPeriod(state, action === 'prev-period' ? -1 : 1);
     draw();
     return;
   }

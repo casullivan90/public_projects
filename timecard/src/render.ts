@@ -153,6 +153,11 @@ function renderStep2(state: AppState, card: ComputedCard, options: RenderOptions
     <label class="stack" for="week-date">Or pick a date. We will move it to that week's Monday.
       <input id="week-date" data-testid="week-date" type="date" value="${esc(card.weekStarting)}" />
     </label>
+    <div class="period-nav">
+      <button type="button" class="secondary" data-action="prev-period" data-testid="prev-period">&lt; Prev</button>
+      <button type="button" class="secondary current-period" data-action="current-period" data-testid="current-period">Current Pay Period</button>
+      <button type="button" class="secondary" data-action="next-period" data-testid="next-period">Next &gt;</button>
+    </div>
     ${notice}
     ${keep}
     <div class="actions">
